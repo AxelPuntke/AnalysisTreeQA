@@ -161,11 +161,11 @@ TDirectory* Task::MkMultiLevelDir(TFile* file, const std::string& name) const {
   };
 
   auto vDirs = splitBySlash(name);
-  TDirectory* result;
-  for (int iDir = 0; iDir < vDirs.size(); iDir++) {
-    if (iDir == 0) result = MkDirIfNotExists(file, vDirs.at(iDir));
-    else
-      result = MkDirIfNotExists(result, vDirs.at(iDir));
+  TDirectory* result = file;
+
+  for (const auto& dir : vDirs) {
+    result = MkDirIfNotExists(result, dir);
+    if (!result) break;
   }
   return result;
 }

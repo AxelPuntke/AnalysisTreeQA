@@ -70,10 +70,21 @@ class Task : public AnalysisTask {
   TDirectory* MkMultiLevelDir(TFile* file, const std::string& name) const;
 
   template<typename T>
-  TDirectory* MkDirIfNotExists(T* fod, std::string name) const {
-    if (fod == nullptr) throw std::runtime_error("Task::MkDirIfNotExists(): file or directory ptr is null");
-    TDirectory* result = fod->GetDirectory(name.c_str());
-    if (result == nullptr) result = fod->mkdir(name.c_str());
+  TDirectory* MkDirIfNotExists(T* parent, const std::string& name) const {
+    if (!parent || name.empty()) return parent;
+
+    // Save ROOT global state
+    TDirectory* saved = gDirectory;
+    parent->cd();
+
+    TDirectory* result = parent->GetDirectory(name.c_str());
+    if (!result) {
+      result = parent->mkdir(name.c_str());
+    }
+
+    // Restore ROOT global state
+    if (saved) saved->cd();
+
     return result;
   }
 
