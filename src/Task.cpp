@@ -121,7 +121,7 @@ void Task::Exec() {
       ++ivw;
       auto weight = weights.at(ivw);
       if (std::fabs(weight) < 1e-6) continue;
-      switch (plot.GetNdimensions()) {
+      switch (plot.GetNdimensions()) {dir_map_.clear();
         case 1: {
           if (std::fabs(weight - 1) < 1e-4) plot.Fill(var[var_ids.at(0).second]);
           else
@@ -140,6 +140,7 @@ void Task::Exec() {
 }
 
 void Task::Finish() {
+  dir_map_.clear();
   out_file_->Write();
   out_file_->Close();
 }
@@ -171,7 +172,11 @@ TDirectory* Task::MkMultiLevelDir(TFile* file, const std::string& name) const {
 }
 
 void Task::CreateOutputFileIfNotYet() {
-  if (out_file_ == nullptr) out_file_ = new TFile(out_file_name_.c_str(), out_file_option_.c_str());
+  if (out_file_ == nullptr) {
+    out_file_ = new TFile(out_file_name_.c_str(), out_file_option_.c_str());
+    out_file_->SetBit(TFile::kWriteDelete);
+    TH1::AddDirectory(false);
+  }
 }
 
 std::string Task::ConstructOutputDirectoryName() {
