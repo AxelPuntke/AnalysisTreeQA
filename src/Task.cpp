@@ -152,7 +152,9 @@ TDirectory* Task::MkMultiLevelDir(TFile* file, const std::string& name) const {
 
     // Split the string by slashes
     while (std::getline(ss, item, '/')) {
-      result.push_back(item);
+      if (!item.empty()) {
+        result.push_back(item);
+      }
     }
 
     return result;
