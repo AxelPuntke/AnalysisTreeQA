@@ -14,8 +14,13 @@ namespace QA {
 
 struct setdirectory_struct : Utils::Visitor<void> {
   explicit setdirectory_struct(TDirectory* dir) : dir_(dir) {}
+
   template<class PlotType>
-  void operator()(PlotType* p) const { p->SetDirectory(dir_); }
+  void operator()(PlotType* p) const {
+    p->SetDirectory(nullptr);   // DETACH from old directory
+    p->SetDirectory(dir_);      // ATTACH to the correct one
+  }
+
   TDirectory* dir_;
 };
 
